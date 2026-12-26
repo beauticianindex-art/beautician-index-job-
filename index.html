@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beautician Index Jobs — Beauty Workers &amp; Parlour Hiring Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" id="brandHome">
+        <span class="brand-mark">BI</span>
+        <span class="brand-text">
+          <span class="brand-name">BeauticianIndex <span class="brand-badge">JOBS</span></span>
+          <span class="brand-domain">beauticianindex.in</span>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-tab="jobs">Find Jobs</button>
+        <button class="nav-tab" data-tab="workers">Find Workers</button>
+        <button class="nav-tab" data-tab="register">Register Vacancy</button>
+        <button class="nav-tab" data-tab="employers">For Parlours</button>
+        <button class="nav-tab nav-tab-admin" data-tab="admin" id="navAdminTab">Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="plan-pill free" id="openPlanBtn" title="Manage Two-Way Paid Access">
+          <span class="plan-dot"></span>
+          <span id="navPlanLabel">Free Plan</span>
+        </button>
+        <button class="btn-ghost icon-btn" id="openSavedBtn" title="Saved & Activity">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span class="hide-sm">Saved</span>
+          <span class="count-pill" id="savedCount">0</span>
+        </button>
+        <button class="btn-outline" id="openWorkerModalBtn">Create Profile</button>
+        <button class="btn-primary" id="openJobModalBtn">Post a Job</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="dot"></span>
+          Dedicated Beauty Careers Portal &middot; India
+        </div>
+        <h1>Find Trusted Beauty Jobs &amp; Skilled Salon Staff</h1>
+        <p class="hero-sub">
+          Connecting beauticians, hair stylists, bridal makeup artists, nail technicians, and spa therapists directly with verified parlours, salons, and beauty academies.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="search-panel">
+          <div class="search-mode-toggle" role="tablist">
+            <button class="mode-btn active" data-mode="jobs">I'm Looking for a Job</button>
+            <button class="mode-btn" data-mode="workers">I'm Hiring Staff</button>
+          </div>
+          <form class="search-form" id="heroSearchForm">
+            <div class="search-field">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="heroKeyword" placeholder="Role, skill, or salon (e.g. Hair Stylist, Bridal)" />
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field search-city">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <select id="heroCity">
+                <option value="">All Cities</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary search-submit">Search</button>
+          </form>
+        </div>
+
+        <div class="quick-tags">
+          <span class="tags-label">Popular:</span>
+          <button class="tag-chip" data-keyword="Hair Stylist">Hair Stylist</button>
+          <button class="tag-chip" data-keyword="Bridal Makeup">Bridal Makeup</button>
+          <button class="tag-chip" data-keyword="Beautician">Beautician</button>
+          <button class="tag-chip" data-keyword="Nail">Nail Artist</button>
+          <button class="tag-chip" data-keyword="Spa">Spa Therapist</button>
+          <button class="tag-chip" data-keyword="Receptionist">Receptionist</button>
+          <button class="tag-chip" data-keyword="Trainer">Academy Trainer</button>
+        </div>
+      </div>
+
+      <!-- Live Summary Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="statJobs">0</div>
+          <div class="stat-label">Open Parlour Jobs</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statWorkers">0</div>
+          <div class="stat-label">Available Beauty Workers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statCities">0</div>
+          <div class="stat-label">Active Cities</div>
+        </div>
+        <div class="stat-card stat-card-accent">
+          <div class="stat-num">2-Way Paid</div>
+          <div class="stat-label">Phone &amp; Address Protected</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="container main-content">
+    <!-- JOBS VIEW -->
+    <section id="jobsSection" class="tab-panel active">
+      <div class="section-head">
+        <div>
+          <h2>Latest Salon &amp; Parlour Openings</h2>
+          <p class="muted" id="jobsResultMeta">Loading openings...</p>
+        </div>
+        <div class="head-controls">
+          <select id="jobSort" class="compact-select" aria-label="Sort jobs">
+            <option value="newest">Sort: Newest</option>
+            <option value="salary">Sort: Highest Salary</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <aside class="filters-card">
+          <div class="filters-header">
+            <h3>Filter Jobs</h3>
+            <button class="link-btn" id="resetJobFilters">Reset</button>
+          </div>
+
+          <div class="filter-group">
+            <label for="jobCategoryFilter">Category / Role</label>
+            <select id="jobCategoryFilter">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="jobCityFilter">City</label>
+            <select id="jobCityFilter">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="jobTypeFilter">Job Type</label>
+            <select id="jobTypeFilter">
+              <option value="">Any Type</option>
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="Freelance / Bridal">Freelance / Bridal</option>
+              <option value="Home Service">Home Service</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="jobExpFilter">Experience</label>
+            <select id="jobExpFilter">
+              <option value="">Any Experience</option>
+              <option value="Fresher">Fresher Friendly</option>
+              <option value="1+ Years">1+ Years</option>
+              <option value="2+ Years">2+ Years</option>
+              <option value="3+ Years">3+ Years</option>
+              <option value="5+ Years">5+ Years</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Perks Included</label>
+            <label class="check-row"><input type="checkbox" id="filterAccommodation" /> Accommodation</label>
+            <label class="check-row"><input type="checkbox" id="filterFood" /> Food Provided</label>
+            <label class="check-row"><input type="checkbox" id="filterCommission" /> Commission / Incentives</label>
+          </div>
+
+          <div class="promo-mini">
+            <h4>Are you a beautician?</h4>
+            <p>Create your free worker profile so parlours can call or WhatsApp you directly.</p>
+            <button class="btn-outline btn-full" data-trigger="worker-modal">Create Worker Profile</button>
+          </div>
+        </aside>
+
+        <div class="results-col">
+          <div id="jobsList" class="cards-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKERS VIEW -->
+    <section id="workersSection" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Available Beauty Professionals</h2>
+          <p class="muted" id="workersResultMeta">Loading profiles...</p>
+        </div>
+        <div class="head-controls">
+          <select id="workerSort" class="compact-select" aria-label="Sort workers">
+            <option value="newest">Sort: Recently Active</option>
+            <option value="exp">Sort: Most Experienced</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-grid">
+        <aside class="filters-card">
+          <div class="filters-header">
+            <h3>Filter Workers</h3>
+            <button class="link-btn" id="resetWorkerFilters">Reset</button>
+          </div>
+
+          <div class="filter-group">
+            <label for="workerRoleFilter">Specialization</label>
+            <select id="workerRoleFilter">
+              <option value="">All Specializations</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="workerCityFilter">City</label>
+            <select id="workerCityFilter">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="workerAvailFilter">Availability</label>
+            <select id="workerAvailFilter">
+              <option value="">Any Availability</option>
+              <option value="Immediate">Immediate Joiner</option>
+              <option value="Within 15 Days">Within 15 Days</option>
+              <option value="Freelance / Weekends">Freelance / Weekends</option>
+            </select>
+          </div>
+
+          <div class="promo-mini">
+            <h4>Hiring for your parlour?</h4>
+            <p>Post your opening in under 60 seconds and reach active beauty workers nearby.</p>
+            <button class="btn-primary btn-full" data-trigger="job-modal">Post a Job Free</button>
+          </div>
+        </aside>
+
+        <div class="results-col">
+          <div id="workersList" class="workers-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOB VACANCY REGISTRATION VIEW -->
+    <section id="registerSection" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h2>Job Vacancy Registration</h2>
+          <p class="muted">Register your parlour or salon vacancy to get a registration ID, live card preview, and instant listing on BeauticianIndex Jobs.</p>
+        </div>
+        <div class="head-controls">
+          <button type="button" class="btn-outline btn-sm" id="exportRegistrationsBtn">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- Success Confirmation Banner (shown after submit) -->
+      <div class="reg-success" id="regSuccessCard" style="display:none;">
+        <div class="reg-success-icon">&#10003;</div>
+        <div class="reg-success-body">
+          <h3>Vacancy Registered Successfully!</h3>
+          <p>Your registration ID is <strong class="ref-code" id="regRefCode">BIJ-2026-0001</strong>. Your vacancy is now live under <strong>Find Jobs</strong>.</p>
+          <div class="reg-success-actions">
+            <button type="button" class="btn-primary btn-sm" id="viewLiveVacancyBtn">View Live Listing</button>
+            <button type="button" class="btn-outline btn-sm" id="printReceiptBtn">Print Receipt</button>
+            <button type="button" class="btn-ghost btn-sm" id="registerAnotherBtn">Register Another Vacancy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reg-layout">
+        <form id="vacancyRegForm" class="reg-form-card">
+          <!-- Step 1 -->
+          <div class="reg-block">
+            <div class="reg-block-head">
+              <span class="reg-step">1</span>
+              <div>
+                <h3>Parlour / Salon Details</h3>
+                <p class="muted">Tell beauty workers where they will be working.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="vrSalon">Parlour / Salon Name *</label>
+                <input type="text" id="vrSalon" required placeholder="e.g. Velvet Bloom Ladies Parlour" />
+              </div>
+              <div class="form-field">
+                <label for="vrOwner">Owner / Contact Person *</label>
+                <input type="text" id="vrOwner" required placeholder="e.g. Abdul Ruab Nisthar" />
+              </div>
+              <div class="form-field">
+                <label for="vrSalonType">Business Type *</label>
+                <select id="vrSalonType" required>
+                  <option>Ladies Beauty Parlour</option>
+                  <option>Unisex Salon</option>
+                  <option>Bridal Makeup Studio</option>
+                  <option>Wellness Spa</option>
+                  <option>Nail &amp; Lash Studio</option>
+                  <option>Beauty Academy</option>
+                  <option>Cosmetic Shop</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrCity">City *</label>
+                <select id="vrCity" required></select>
+              </div>
+              <div class="form-field">
+                <label for="vrArea">Area / Locality *</label>
+                <input type="text" id="vrArea" required placeholder="e.g. Mavoor Road" />
+              </div>
+              <div class="form-field">
+                <label for="vrAddress">Full Address / Landmark</label>
+                <input type="text" id="vrAddress" placeholder="Near Metro/Bus Stand, Floor, Building" />
+              </div>
+              <div class="form-field span-2">
+                <label for="vrMapUrl">Google Maps Link (optional)</label>
+                <input type="url" id="vrMapUrl" placeholder="https://maps.google.com/..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="reg-block">
+            <div class="reg-block-head">
+              <span class="reg-step">2</span>
+              <div>
+                <h3>Vacancy &amp; Salary Details</h3>
+                <p class="muted">Clear role and salary details attract more qualified applicants.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field span-2">
+                <label for="vrTitle">Vacancy / Job Title *</label>
+                <input type="text" id="vrTitle" required placeholder="e.g. Experienced Beautician &amp; Hair Stylist" />
+              </div>
+              <div class="form-field">
+                <label for="vrCategory">Category / Role *</label>
+                <select id="vrCategory" required></select>
+              </div>
+              <div class="form-field">
+                <label for="vrOpenings">No. of Vacancies *</label>
+                <input type="number" id="vrOpenings" required min="1" max="50" value="1" />
+              </div>
+              <div class="form-field">
+                <label for="vrType">Job Type *</label>
+                <select id="vrType">
+                  <option>Full-Time</option>
+                  <option>Part-Time</option>
+                  <option>Freelance / Bridal</option>
+                  <option>Home Service</option>
+                  <option>Internship</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrGender">Preferred Candidate</label>
+                <select id="vrGender">
+                  <option>Female Only</option>
+                  <option>Any / All</option>
+                  <option>Male Only</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrExp">Experience Required *</label>
+                <select id="vrExp">
+                  <option>Fresher</option>
+                  <option>1+ Years</option>
+                  <option selected>2+ Years</option>
+                  <option>3+ Years</option>
+                  <option>5+ Years</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrSalaryType">Salary Basis</label>
+                <select id="vrSalaryType">
+                  <option>Per Month</option>
+                  <option>Fixed + Commission</option>
+                  <option>Per Event / Bridal</option>
+                  <option>Per Day</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrSalMin">Min Salary (₹) *</label>
+                <input type="number" id="vrSalMin" required min="1000" step="500" placeholder="18000" />
+              </div>
+              <div class="form-field">
+                <label for="vrSalMax">Max Salary (₹) *</label>
+                <input type="number" id="vrSalMax" required min="1000" step="500" placeholder="30000" />
+              </div>
+              <div class="form-field">
+                <label for="vrHours">Working Hours</label>
+                <input type="text" id="vrHours" value="10:00 AM - 7:30 PM" placeholder="e.g. 9:30 AM - 6:30 PM" />
+              </div>
+              <div class="form-field">
+                <label for="vrWeeklyOff">Weekly Off</label>
+                <select id="vrWeeklyOff">
+                  <option>Sunday</option>
+                  <option>Tuesday</option>
+                  <option>Monday</option>
+                  <option>Friday</option>
+                  <option>Rotational (1 day/week)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="reg-block">
+            <div class="reg-block-head">
+              <span class="reg-step">3</span>
+              <div>
+                <h3>Perks, Requirements &amp; Contact</h3>
+                <p class="muted">How candidates can apply or reach you on WhatsApp.</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field span-2">
+                <label>Benefits &amp; Facilities</label>
+                <div class="inline-checks">
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Accommodation" /> Accommodation</label>
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Food" /> Food</label>
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Commission" checked /> Commission</label>
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Training" /> Training</label>
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Yearly Bonus" /> Yearly Bonus</label>
+                  <label class="check-row"><input type="checkbox" name="vrPerk" value="Travel Allowance" /> Travel Allowance</label>
+                </div>
+              </div>
+              <div class="form-field span-2">
+                <label for="vrDesc">Required Skills &amp; Job Description *</label>
+                <textarea id="vrDesc" rows="4" required placeholder="List daily duties, tools/skills required (e.g. keratin, bridal makeup, threading, facials), and interview/trial process."></textarea>
+              </div>
+              <div class="form-field">
+                <label for="vrPhone">WhatsApp / Call Number *</label>
+                <input type="tel" id="vrPhone" required placeholder="+91 9XXXXXXXXX" />
+              </div>
+              <div class="form-field">
+                <label for="vrEmail">Email Address (optional)</label>
+                <input type="email" id="vrEmail" placeholder="salon@example.com" />
+              </div>
+              <div class="form-field">
+                <label for="vrUrgency">Hiring Priority</label>
+                <select id="vrUrgency">
+                  <option value="Urgent">Urgent Hiring</option>
+                  <option value="Normal" selected>Normal Hiring</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="vrDeadline">Application Deadline (optional)</label>
+                <input type="date" id="vrDeadline" />
+              </div>
+              <div class="form-field span-2">
+                <label for="vrPaidPlan">Listing Access Plan</label>
+                <select id="vrPaidPlan">
+                  <option value="paid">Paid Listing (Can unlock contacts when matched with Paid Worker)</option>
+                  <option value="free">Free Listing (Phone &amp; address remain locked for both parties)</option>
+                </select>
+                <span class="field-hint">Privacy Rule: Phone number, WhatsApp, exact address &amp; map link are always hidden from public view and only shown when <strong>BOTH</strong> parlour and worker are Paid members.</span>
+              </div>
+              <div class="form-field span-2">
+                <label class="check-row consent-box">
+                  <input type="checkbox" id="vrConsent" required />
+                  <span>I confirm this vacancy is genuine and authorize BeauticianIndex Jobs to display my contact number for candidate inquiries.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="reset" class="btn-outline" id="vrResetBtn">Clear Form</button>
+            <button type="submit" class="btn-primary">Register &amp; Publish Vacancy</button>
+          </div>
+        </form>
+
+        <!-- Live Preview Column -->
+        <aside class="reg-preview-col">
+          <div class="preview-sticky">
+            <div class="preview-label">Live Listing Preview</div>
+            <div id="liveVacancyPreview"></div>
+            <div class="preview-tip">
+              <strong>Tips for faster hiring</strong>
+              <ul>
+                <li>Include a realistic salary range to get 3x more calls.</li>
+                <li>Tick perks like <em>Accommodation</em> or <em>Food</em> if provided.</li>
+                <li>Add your active WhatsApp number for quick trial bookings.</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Registered Vacancies Management Table -->
+      <div class="reg-table-card">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h3 style="font-family:var(--font-serif);font-size:21px;">Registered Vacancies</h3>
+            <p class="muted" id="regTableMeta">Track, pause, reopen, or delete vacancies registered on this browser.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="registeredVacanciesWrap"></div>
+      </div>
+    </section>
+
+    <!-- FOR PARLOURS / INFO VIEW -->
+    <section id="employersSection" class="tab-panel">
+      <div class="employers-hero">
+        <h2>Hire Verified Salon &amp; Beauty Staff Faster</h2>
+        <p>Built exclusively for parlours, unisex salons, bridal studios, spas, cosmetic outlets, and beauty academies across India.</p>
+        <div class="employers-cta">
+          <button class="btn-primary" data-switch-tab="register">Register a Job Vacancy</button>
+          <button class="btn-outline" data-switch-tab="workers">Browse Available Workers</button>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h3>Post Your Vacancy</h3>
+          <p>Specify role, salon location, salary range, perks like accommodation or commission, and your WhatsApp number.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h3>Review Skilled Workers</h3>
+          <p>Browse beauticians, hair stylists, makeup artists, nail artists, and receptionists filtered by city and availability.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h3>Connect Directly</h3>
+          <p>Invite candidates for a trial or interview via direct call, WhatsApp message, or instant interview request.</p>
+        </div>
+      </div>
+
+      <div class="categories-box">
+        <h3>Roles You Can Hire or Apply For</h3>
+        <div class="cat-grid" id="categoriesShowcase"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN CONTROL PANEL VIEW -->
+    <section id="adminSection" class="tab-panel">
+      <!-- Locked Login View -->
+      <div id="adminGate" class="admin-gate">
+        <div class="admin-gate-card">
+          <div class="admin-shield">&#128737;</div>
+          <h2>Admin Control Panel</h2>
+          <p class="muted">Authorized site owner access for <strong>beauticianindex.in</strong> to view all hidden phone numbers, full addresses, manage Paid/Free plans, edit/approve listings, and control global settings.</p>
+          <form id="adminLoginForm" class="admin-login-form">
+            <div class="form-field">
+              <label for="adminPassInput">Admin Password / PIN</label>
+              <input type="password" id="adminPassInput" required placeholder="Enter admin password" autocomplete="off" />
+            </div>
+            <button type="submit" class="btn-primary btn-full">Unlock Admin Panel</button>
+            <p class="field-hint" style="text-align:center;">Local Preview Default PIN: <code>admin123</code> (changeable inside Settings).<br />For production launch, use server-side authentication.</p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Unlocked Admin Workspace -->
+      <div id="adminWorkspace" style="display:none;">
+        <div class="admin-banner">
+          <div>
+            <div class="admin-badge-line">
+              <span class="chip chip-gold">Admin Mode Active</span>
+              <span class="chip chip-green">Unmasked Full Access</span>
+            </div>
+            <h2>BeauticianIndex Jobs — Master Admin</h2>
+            <p id="adminOwnerLine">Full control over all parlours, beauty workers, hidden phone numbers, addresses, plans, and site settings.</p>
+          </div>
+          <div class="admin-banner-actions">
+            <button type="button" class="btn-outline btn-sm" id="adminExportBackupBtn">Backup JSON</button>
+            <button type="button" class="btn-danger-outline btn-sm" id="adminLogoutBtn">Lock / Logout</button>
+          </div>
+        </div>
+
+        <!-- Admin KPIs -->
+        <div class="admin-kpis" id="adminKpis"></div>
+
+        <!-- Admin Sub-Tabs -->
+        <div class="admin-subtabs" role="tablist">
+          <button type="button" class="admin-subtab active" data-admin-tab="jobs">Manage Jobs</button>
+          <button type="button" class="admin-subtab" data-admin-tab="workers">Manage Workers</button>
+          <button type="button" class="admin-subtab" data-admin-tab="connections">Applications &amp; Invites</button>
+          <button type="button" class="admin-subtab" data-admin-tab="settings">Site Settings</button>
+        </div>
+
+        <!-- Admin: Jobs -->
+        <div class="admin-pane active" id="adminPaneJobs">
+          <div class="admin-toolbar">
+            <input type="search" id="adminJobSearch" class="admin-search" placeholder="Search jobs, parlours, cities, or phone..." />
+            <div class="table-actions">
+              <button type="button" class="btn-outline btn-sm" id="adminExportJobsCsv">Export Jobs CSV</button>
+              <button type="button" class="btn-primary btn-sm" data-switch-tab="register">+ Add Job Vacancy</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="adminJobsTable"></div>
+        </div>
+
+        <!-- Admin: Workers -->
+        <div class="admin-pane" id="adminPaneWorkers">
+          <div class="admin-toolbar">
+            <input type="search" id="adminWorkerSearch" class="admin-search" placeholder="Search workers, roles, cities, or phone..." />
+            <div class="table-actions">
+              <button type="button" class="btn-outline btn-sm" id="adminExportWorkersCsv">Export Workers CSV</button>
+              <button type="button" class="btn-primary btn-sm" data-trigger="worker-modal">+ Add Worker</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="adminWorkersTable"></div>
+        </div>
+
+        <!-- Admin: Applications & Invites -->
+        <div class="admin-pane" id="adminPaneConnections">
+          <div class="admin-conn-grid">
+            <div class="admin-card">
+              <h3>Job Applications (Full Contact View)</h3>
+              <div class="table-wrap" id="adminAppsTable"></div>
+            </div>
+            <div class="admin-card">
+              <h3>Interview Invites (Full Contact View)</h3>
+              <div class="table-wrap" id="adminInvitesTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin: Settings -->
+        <div class="admin-pane" id="adminPaneSettings">
+          <form id="adminSettingsForm" class="admin-card form-grid">
+            <div class="form-field">
+              <label for="setSiteName">Site Name</label>
+              <input type="text" id="setSiteName" required />
+            </div>
+            <div class="form-field">
+              <label for="setDomain">Domain</label>
+              <input type="text" id="setDomain" required />
+            </div>
+            <div class="form-field">
+              <label for="setOwnerName">Owner / Admin Name</label>
+              <input type="text" id="setOwnerName" required />
+            </div>
+            <div class="form-field">
+              <label for="setSupportPhone">Admin Support WhatsApp</label>
+              <input type="tel" id="setSupportPhone" placeholder="+91 9XXXXXXXXX" />
+            </div>
+            <div class="form-field">
+              <label for="setEnforcePaid">Two-Way Paid Privacy Rule</label>
+              <select id="setEnforcePaid">
+                <option value="on">ON — Hide phone &amp; address unless BOTH are Paid</option>
+                <option value="off">OFF — Show contacts publicly to everyone</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="setNewJobStatus">New Vacancy Approval Mode</label>
+              <select id="setNewJobStatus">
+                <option value="active">Auto-Publish immediately</option>
+                <option value="pending">Require Admin Approval first (Pending)</option>
+              </select>
+            </div>
+            <div class="form-field span-2">
+              <label for="setAdminPass">Change Admin Password / PIN (leave blank to keep current)</label>
+              <input type="password" id="setAdminPass" placeholder="New admin password" autocomplete="new-password" />
+            </div>
+            <div class="form-actions span-2" style="justify-content:space-between;">
+              <button type="button" class="btn-danger-outline btn-sm" id="adminResetAllBtn">Reset to Default Sample Data</button>
+              <button type="submit" class="btn-primary">Save Site Settings</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand-name" style="color:#fff;">BeauticianIndex <span class="brand-badge">JOBS</span></div>
+        <p class="footer-note">
+          Part of the <strong>beauticianindex.in</strong> network &middot; Managed by Abdul Ruab Nisthar.<br />
+          Connecting beauty workers with parlours, bridal studios, spas, and academies.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#top" data-switch-tab="jobs">Find Jobs</a>
+        <a href="#top" data-switch-tab="workers">Find Workers</a>
+        <a href="#top" data-switch-tab="register">Register Vacancy</a>
+        <a href="#top" data-switch-tab="employers">For Parlours</a>
+        <a href="#top" data-switch-tab="admin">Admin Panel</a>
+        <button class="link-btn light" data-trigger="worker-modal">Create Profile</button>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span class="demo-pill">Local Preview Mode &middot; New posts &amp; applications are saved in this browser</span>
+      <span>Sample listings use placeholder phone numbers for preview purposes.</span>
+    </div>
+  </footer>
+
+  <!-- Job Detail & Apply Modal -->
+  <div class="modal-backdrop" id="jobDetailModal" role="dialog" aria-modal="true" aria-labelledby="jobDetailTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft" id="jobDetailCategory"></span>
+          <h3 id="jobDetailTitle">Job Title</h3>
+          <p class="muted" id="jobDetailSub"></p>
+        </div>
+        <button class="icon-close" data-close="jobDetailModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body modal-split">
+        <div id="jobDetailBody"></div>
+        <form id="applyJobForm" class="side-form">
+          <h4>Quick Apply</h4>
+          <input type="hidden" id="applyJobId" />
+          <div class="form-field">
+            <label for="applyName">Full Name *</label>
+            <input type="text" id="applyName" required placeholder="e.g. Anjali Nair" />
+          </div>
+          <div class="form-field">
+            <label for="applyPhone">Phone / WhatsApp *</label>
+            <input type="tel" id="applyPhone" required placeholder="+91 9XXXXXXXXX" />
+          </div>
+          <div class="form-field">
+            <label for="applyExp">Experience</label>
+            <select id="applyExp">
+              <option>Fresher</option>
+              <option>1 Year</option>
+              <option>2-3 Years</option>
+              <option>4+ Years</option>
+              <option>6+ Years</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="applyMsg">Short Message / Skills</label>
+            <textarea id="applyMsg" rows="3" placeholder="Mention your specializations, availability, etc."></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Submit Application</button>
+          <a id="jobWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-full">Apply on WhatsApp</a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Worker Detail & Invite Modal -->
+  <div class="modal-backdrop" id="workerDetailModal" role="dialog" aria-modal="true" aria-labelledby="workerDetailTitle">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft" id="workerDetailRole"></span>
+          <h3 id="workerDetailTitle">Worker Name</h3>
+          <p class="muted" id="workerDetailSub"></p>
+        </div>
+        <button class="icon-close" data-close="workerDetailModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body modal-split">
+        <div id="workerDetailBody"></div>
+        <form id="inviteWorkerForm" class="side-form">
+          <h4>Invite for Interview / Trial</h4>
+          <input type="hidden" id="inviteWorkerId" />
+          <div class="form-field">
+            <label for="inviteParlour">Parlour / Salon Name *</label>
+            <input type="text" id="inviteParlour" required placeholder="e.g. Glow Studio Salon" />
+          </div>
+          <div class="form-field">
+            <label for="invitePhone">Contact Phone / WhatsApp *</label>
+            <input type="tel" id="invitePhone" required placeholder="+91 9XXXXXXXXX" />
+          </div>
+          <div class="form-field">
+            <label for="inviteSalary">Offered Salary (optional)</label>
+            <input type="text" id="inviteSalary" placeholder="e.g. ₹22,000 + commission" />
+          </div>
+          <div class="form-field">
+            <label for="inviteMsg">Interview Details</label>
+            <textarea id="inviteMsg" rows="3" placeholder="Date, time, salon area, or job type"></textarea>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Send Interview Invite</button>
+          <a id="workerWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-full">Message on WhatsApp</a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post a Job Modal -->
+  <div class="modal-backdrop" id="postJobModal" role="dialog" aria-modal="true" aria-labelledby="postJobHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="postJobHeading">Post a Parlour Job</h3>
+          <p class="muted">List your vacancy for beauticians and salon staff.</p>
+        </div>
+        <button class="icon-close" data-close="postJobModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="postJobForm" class="modal-body form-grid">
+        <div class="form-field span-2">
+          <label for="pjTitle">Job Title *</label>
+          <input type="text" id="pjTitle" required placeholder="e.g. Senior Hair Stylist & Colorist" />
+        </div>
+        <div class="form-field">
+          <label for="pjSalon">Parlour / Salon Name *</label>
+          <input type="text" id="pjSalon" required placeholder="e.g. Velvet Touch Beauty Lounge" />
+        </div>
+        <div class="form-field">
+          <label for="pjCategory">Category *</label>
+          <select id="pjCategory" required></select>
+        </div>
+        <div class="form-field">
+          <label for="pjCity">City *</label>
+          <select id="pjCity" required></select>
+        </div>
+        <div class="form-field">
+          <label for="pjArea">Area / Locality *</label>
+          <input type="text" id="pjArea" required placeholder="e.g. Mavoor Road" />
+        </div>
+        <div class="form-field">
+          <label for="pjType">Job Type *</label>
+          <select id="pjType">
+            <option>Full-Time</option>
+            <option>Part-Time</option>
+            <option>Freelance / Bridal</option>
+            <option>Home Service</option>
+            <option>Internship</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pjExp">Experience Required</label>
+          <select id="pjExp">
+            <option>Fresher</option>
+            <option>1+ Years</option>
+            <option>2+ Years</option>
+            <option>3+ Years</option>
+            <option>5+ Years</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pjSalMin">Min Salary (₹/month) *</label>
+          <input type="number" id="pjSalMin" required min="3000" step="500" placeholder="15000" />
+        </div>
+        <div class="form-field">
+          <label for="pjSalMax">Max Salary (₹/month) *</label>
+          <input type="number" id="pjSalMax" required min="3000" step="500" placeholder="25000" />
+        </div>
+        <div class="form-field">
+          <label for="pjPhone">WhatsApp / Phone *</label>
+          <input type="tel" id="pjPhone" required placeholder="+91 9XXXXXXXXX" />
+        </div>
+        <div class="form-field">
+          <label for="pjHours">Working Hours</label>
+          <input type="text" id="pjHours" placeholder="10:00 AM – 7:30 PM" value="10:00 AM – 7:30 PM" />
+        </div>
+        <div class="form-field span-2">
+          <label>Benefits Provided</label>
+          <div class="inline-checks">
+            <label class="check-row"><input type="checkbox" name="pjPerk" value="Accommodation" /> Accommodation</label>
+            <label class="check-row"><input type="checkbox" name="pjPerk" value="Food" /> Food</label>
+            <label class="check-row"><input type="checkbox" name="pjPerk" value="Commission" /> Commission</label>
+            <label class="check-row"><input type="checkbox" name="pjPerk" value="Training" /> Training</label>
+          </div>
+        </div>
+        <div class="form-field span-2">
+          <label for="pjDesc">Job Description &amp; Requirements *</label>
+          <textarea id="pjDesc" rows="3" required placeholder="Describe daily duties, required skills, and preferred candidate profile."></textarea>
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn-outline" data-close="postJobModal">Cancel</button>
+          <button type="submit" class="btn-primary">Publish Job Opening</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Worker Profile Modal -->
+  <div class="modal-backdrop" id="postWorkerModal" role="dialog" aria-modal="true" aria-labelledby="postWorkerHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="postWorkerHeading">Create Beauty Worker Profile</h3>
+          <p class="muted">Let salons and parlours discover your talent and contact you directly.</p>
+        </div>
+        <button class="icon-close" data-close="postWorkerModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="postWorkerForm" class="modal-body form-grid">
+        <div class="form-field">
+          <label for="pwName">Full Name *</label>
+          <input type="text" id="pwName" required placeholder="e.g. Meera Krishnan" />
+        </div>
+        <div class="form-field">
+          <label for="pwRole">Primary Specialization *</label>
+          <select id="pwRole" required></select>
+        </div>
+        <div class="form-field">
+          <label for="pwCity">Preferred City *</label>
+          <select id="pwCity" required></select>
+        </div>
+        <div class="form-field">
+          <label for="pwExp">Years of Experience *</label>
+          <input type="number" id="pwExp" required min="0" max="35" step="1" placeholder="3" />
+        </div>
+        <div class="form-field">
+          <label for="pwSalary">Expected Salary (₹/month) *</label>
+          <input type="number" id="pwSalary" required min="5000" step="1000" placeholder="22000" />
+        </div>
+        <div class="form-field">
+          <label for="pwAvail">Availability *</label>
+          <select id="pwAvail">
+            <option>Immediate</option>
+            <option>Within 15 Days</option>
+            <option>Freelance / Weekends</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="pwPhone">WhatsApp / Phone *</label>
+          <input type="tel" id="pwPhone" required placeholder="+91 9XXXXXXXXX" />
+        </div>
+        <div class="form-field">
+          <label for="pwLangs">Languages Known</label>
+          <input type="text" id="pwLangs" placeholder="Malayalam, English, Hindi" value="Malayalam, English" />
+        </div>
+        <div class="form-field span-2">
+          <label for="pwPaidPlan">Worker Access Plan</label>
+          <select id="pwPaidPlan">
+            <option value="paid">Paid Worker Plan (Two-way unlock with Paid Parlours)</option>
+            <option value="free">Free Worker Plan (Phone hidden on both sides)</option>
+          </select>
+        </div>
+        <div class="form-field span-2">
+          <label for="pwSkills">Skills (comma separated) *</label>
+          <input type="text" id="pwSkills" required placeholder="e.g. Haircut, Keratin, Bridal Makeup, Facial, Threading" />
+        </div>
+        <div class="form-field span-2">
+          <label for="pwBio">About Yourself *</label>
+          <textarea id="pwBio" rows="3" required placeholder="Share your salon experience, certifications, and preferred work type."></textarea>
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn-outline" data-close="postWorkerModal">Cancel</button>
+          <button type="submit" class="btn-primary">Publish Worker Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Two-Way Paid Access Modal -->
+  <div class="modal-backdrop" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft">Privacy &amp; Membership</span>
+          <h3 id="planHeading">Two-Way Paid Unlock Control</h3>
+          <p class="muted">Phone numbers, WhatsApp, exact address &amp; Google Maps links are hidden unless BOTH parties are Paid.</p>
+        </div>
+        <button class="icon-close" data-close="planModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="plan-toggle-box">
+          <div>
+            <strong>Your Current Account Plan</strong>
+            <p class="muted" id="planModalStatusText">You are currently browsing as a Free member. All phone numbers &amp; exact addresses are hidden.</p>
+          </div>
+          <div class="plan-switch-group">
+            <button type="button" class="btn-outline btn-sm" id="setPlanFreeBtn">Free Account</button>
+            <button type="button" class="btn-primary btn-sm" id="setPlanPaidBtn">Paid Member</button>
+          </div>
+        </div>
+
+        <div class="unlock-matrix">
+          <h4>How Two-Way Paid Access Works</h4>
+          <div class="matrix-grid">
+            <div class="matrix-row locked">
+              <span><strong>Free Parlour</strong> &harr; <strong>Free Worker</strong></span>
+              <span class="chip chip-paused">Locked</span>
+            </div>
+            <div class="matrix-row locked">
+              <span><strong>Paid Parlour</strong> &harr; <strong>Free Worker</strong></span>
+              <span class="chip chip-paused">Locked</span>
+            </div>
+            <div class="matrix-row locked">
+              <span><strong>Free Parlour</strong> &harr; <strong>Paid Worker</strong></span>
+              <span class="chip chip-paused">Locked</span>
+            </div>
+            <div class="matrix-row unlocked">
+              <span><strong>Paid Parlour</strong> &harr; <strong>Paid Worker</strong></span>
+              <span class="chip chip-green">Both Unlocked &#10003;</span>
+            </div>
+          </div>
+          <p class="field-hint" style="margin-top:12px;">
+            <strong>Local Preview Note:</strong> This toggle simulates paid membership in your browser so you can test all locked &amp; unlocked states. On the live server for <code>beauticianindex.in</code>, real payment verification and hiding contact details should be enforced on the backend API.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Edit Job Modal -->
+  <div class="modal-backdrop" id="adminEditJobModal" role="dialog" aria-modal="true" aria-labelledby="adminEditJobTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft">Admin Editor</span>
+          <h3 id="adminEditJobTitle">Edit Job Vacancy Details</h3>
+        </div>
+        <button class="icon-close" data-close="adminEditJobModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="adminEditJobForm" class="modal-body form-grid">
+        <input type="hidden" id="ejId" />
+        <div class="form-field span-2">
+          <label for="ejTitle">Job Title *</label>
+          <input type="text" id="ejTitle" required />
+        </div>
+        <div class="form-field">
+          <label for="ejSalon">Parlour / Salon Name *</label>
+          <input type="text" id="ejSalon" required />
+        </div>
+        <div class="form-field">
+          <label for="ejOwner">Owner / Contact Person</label>
+          <input type="text" id="ejOwner" />
+        </div>
+        <div class="form-field">
+          <label for="ejCategory">Category *</label>
+          <select id="ejCategory" required></select>
+        </div>
+        <div class="form-field">
+          <label for="ejCity">City *</label>
+          <select id="ejCity" required></select>
+        </div>
+        <div class="form-field">
+          <label for="ejArea">Area / Locality *</label>
+          <input type="text" id="ejArea" required />
+        </div>
+        <div class="form-field">
+          <label for="ejAddress">Full Address</label>
+          <input type="text" id="ejAddress" />
+        </div>
+        <div class="form-field">
+          <label for="ejPhone">Phone / WhatsApp *</label>
+          <input type="tel" id="ejPhone" required />
+        </div>
+        <div class="form-field">
+          <label for="ejEmail">Email</label>
+          <input type="email" id="ejEmail" />
+        </div>
+        <div class="form-field">
+          <label for="ejSalMin">Min Salary (₹) *</label>
+          <input type="number" id="ejSalMin" required />
+        </div>
+        <div class="form-field">
+          <label for="ejSalMax">Max Salary (₹) *</label>
+          <input type="number" id="ejSalMax" required />
+        </div>
+        <div class="form-field">
+          <label for="ejOpenings">Vacancies</label>
+          <input type="number" id="ejOpenings" min="1" value="1" />
+        </div>
+        <div class="form-field">
+          <label for="ejStatus">Status</label>
+          <select id="ejStatus">
+            <option value="active">Active (Live)</option>
+            <option value="pending">Pending Approval</option>
+            <option value="paused">Paused (Hidden)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="ejPlan">Plan Status</label>
+          <select id="ejPlan">
+            <option value="paid">Paid Party</option>
+            <option value="free">Free Party</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="ejVerified">Flags</label>
+          <div class="inline-checks" style="margin-top:6px;">
+            <label class="check-row"><input type="checkbox" id="ejVerified" /> Verified</label>
+            <label class="check-row"><input type="checkbox" id="ejFeatured" /> Featured</label>
+          </div>
+        </div>
+        <div class="form-field span-2">
+          <label for="ejMapUrl">Google Maps URL</label>
+          <input type="url" id="ejMapUrl" />
+        </div>
+        <div class="form-field span-2">
+          <label for="ejDesc">Description *</label>
+          <textarea id="ejDesc" rows="3" required></textarea>
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn-outline" data-close="adminEditJobModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Edit Worker Modal -->
+  <div class="modal-backdrop" id="adminEditWorkerModal" role="dialog" aria-modal="true" aria-labelledby="adminEditWorkerTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft">Admin Editor</span>
+          <h3 id="adminEditWorkerTitle">Edit Beauty Worker Details</h3>
+        </div>
+        <button class="icon-close" data-close="adminEditWorkerModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="adminEditWorkerForm" class="modal-body form-grid">
+        <input type="hidden" id="ewId" />
+        <div class="form-field">
+          <label for="ewName">Full Name *</label>
+          <input type="text" id="ewName" required />
+        </div>
+        <div class="form-field">
+          <label for="ewRole">Specialization *</label>
+          <select id="ewRole" required></select>
+        </div>
+        <div class="form-field">
+          <label for="ewCity">City *</label>
+          <select id="ewCity" required></select>
+        </div>
+        <div class="form-field">
+          <label for="ewPhone">Phone / WhatsApp *</label>
+          <input type="tel" id="ewPhone" required />
+        </div>
+        <div class="form-field">
+          <label for="ewExp">Experience (Years) *</label>
+          <input type="number" id="ewExp" required min="0" />
+        </div>
+        <div class="form-field">
+          <label for="ewSalary">Expected Salary (₹) *</label>
+          <input type="number" id="ewSalary" required min="0" />
+        </div>
+        <div class="form-field">
+          <label for="ewAvail">Availability</label>
+          <select id="ewAvail">
+            <option>Immediate</option>
+            <option>Within 15 Days</option>
+            <option>Freelance / Weekends</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="ewPlan">Plan Status</label>
+          <select id="ewPlan">
+            <option value="paid">Paid Party</option>
+            <option value="free">Free Party</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="ewStatus">Visibility Status</label>
+          <select id="ewStatus">
+            <option value="active">Active (Visible)</option>
+            <option value="hidden">Hidden (Suspended)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="ewLangs">Languages</label>
+          <input type="text" id="ewLangs" />
+        </div>
+        <div class="form-field span-2">
+          <label for="ewSkills">Skills (comma separated)</label>
+          <input type="text" id="ewSkills" />
+        </div>
+        <div class="form-field span-2">
+          <label for="ewBio">Bio</label>
+          <textarea id="ewBio" rows="3"></textarea>
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn-outline" data-close="adminEditWorkerModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Saved & Activity Modal -->
+  <div class="modal-backdrop" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedHeading">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 id="savedHeading">Saved &amp; Activity</h3>
+          <p class="muted">Your shortlisted items, submitted applications, and interview invites.</p>
+        </div>
+        <button class="icon-close" data-close="savedModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="savedBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
