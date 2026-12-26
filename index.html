@@ -6,7 +6,7 @@
   <title>Beautician Index Jobs — Beauty Workers &amp; Parlour Hiring Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -34,6 +34,7 @@
           <span class="plan-dot"></span>
           <span id="navPlanLabel">Free Plan</span>
         </button>
+        <button class="btn-outline btn-sm" id="openUserAuthBtn" title="Parlour or Worker Login">Login</button>
         <button class="btn-ghost icon-btn" id="openSavedBtn" title="Saved & Activity">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
           <span class="hide-sm">Saved</span>
@@ -588,14 +589,33 @@
 
         <!-- Admin Sub-Tabs -->
         <div class="admin-subtabs" role="tablist">
-          <button type="button" class="admin-subtab active" data-admin-tab="jobs">Manage Jobs</button>
-          <button type="button" class="admin-subtab" data-admin-tab="workers">Manage Workers</button>
+          <button type="button" class="admin-subtab active" data-admin-tab="users">Manage Users (2 Types)</button>
+          <button type="button" class="admin-subtab" data-admin-tab="jobs">Manage Jobs</button>
+          <button type="button" class="admin-subtab" data-admin-tab="workers">Worker Profiles</button>
           <button type="button" class="admin-subtab" data-admin-tab="connections">Applications &amp; Invites</button>
           <button type="button" class="admin-subtab" data-admin-tab="settings">Site Settings</button>
         </div>
 
+        <!-- Admin: Users (Two Types: Parlours & Beauty Workers) -->
+        <div class="admin-pane active" id="adminPaneUsers">
+          <div class="user-type-split" id="adminUserTypeSplit"></div>
+          <div class="admin-toolbar">
+            <div class="user-filter-pills" role="group" aria-label="Filter by user type">
+              <button type="button" class="uf-pill active" data-user-filter="all">All Users</button>
+              <button type="button" class="uf-pill" data-user-filter="parlour">Parlours / Employers</button>
+              <button type="button" class="uf-pill" data-user-filter="worker">Beauty Workers</button>
+            </div>
+            <div class="table-actions" style="flex-wrap:wrap;">
+              <input type="search" id="adminUserSearch" class="admin-search" placeholder="Search name, username, city, phone..." />
+              <button type="button" class="btn-outline btn-sm" id="adminExportUsersCsv">Export Users CSV</button>
+              <button type="button" class="btn-primary btn-sm" id="adminAddUserBtn">+ Add User</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="adminUsersTable"></div>
+        </div>
+
         <!-- Admin: Jobs -->
-        <div class="admin-pane active" id="adminPaneJobs">
+        <div class="admin-pane" id="adminPaneJobs">
           <div class="admin-toolbar">
             <input type="search" id="adminJobSearch" class="admin-search" placeholder="Search jobs, parlours, cities, or phone..." />
             <div class="table-actions">
@@ -994,6 +1014,123 @@
           </p>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- User Account Login Modal (Parlour / Worker) -->
+  <div class="modal-backdrop" id="userAuthModal" role="dialog" aria-modal="true" aria-labelledby="userAuthTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft">Member Access</span>
+          <h3 id="userAuthTitle">Parlour &amp; Worker Login</h3>
+          <p class="muted">Sign in with your account managed by the Admin panel.</p>
+        </div>
+        <button class="icon-close" data-close="userAuthModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="userLoggedInPanel" style="display:none;"></div>
+        <form id="userLoginForm" class="admin-login-form" style="margin-top:0;">
+          <div class="form-field">
+            <label for="ulUsername">Username *</label>
+            <input type="text" id="ulUsername" required placeholder="e.g. velvetbloom or ananya" autocomplete="username" />
+          </div>
+          <div class="form-field">
+            <label for="ulPassword">Password *</label>
+            <input type="password" id="ulPassword" required placeholder="Enter password" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn-primary btn-full">Sign In</button>
+          <div class="demo-creds-box">
+            <strong>Local Preview Demo Accounts</strong>
+            <div class="demo-cred-grid">
+              <div><span class="chip chip-gold">Parlour (Paid)</span><br /><code>velvetbloom</code> / <code>demo-user</code></div>
+              <div><span class="chip chip-paused">Parlour (Free)</span><br /><code>graceglow</code> / <code>demo-user</code></div>
+              <div><span class="chip chip-paid">Worker (Paid)</span><br /><code>ananya</code> / <code>demo-user</code></div>
+              <div><span class="chip chip-paused">Worker (Free)</span><br /><code>fathima</code> / <code>demo-user</code></div>
+            </div>
+            <span class="field-hint">Admin can edit, suspend, verify, or upgrade any account under <strong>Admin → Manage Users</strong>. Real production requires server-side authentication.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add / Edit User Modal (Both Types) -->
+  <div class="modal-backdrop" id="adminUserModal" role="dialog" aria-modal="true" aria-labelledby="adminUserModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="chip-soft">Admin User Control</span>
+          <h3 id="adminUserModalTitle">Add User Account</h3>
+        </div>
+        <button class="icon-close" data-close="adminUserModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="adminUserForm" class="modal-body form-grid">
+        <input type="hidden" id="auId" />
+        <div class="form-field span-2">
+          <label for="auType">User Type *</label>
+          <select id="auType" required>
+            <option value="parlour">Parlour / Salon Employer (Hires Beauty Workers)</option>
+            <option value="worker">Beauty Worker (Looks for Parlour Jobs)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="auName">Full Name / Parlour Name *</label>
+          <input type="text" id="auName" required placeholder="e.g. Glow Studio or Meera K" />
+        </div>
+        <div class="form-field">
+          <label for="auOwnerOrRole">Owner Name / Specialization *</label>
+          <input type="text" id="auOwnerOrRole" required placeholder="e.g. Owner Name or Hair Stylist" />
+        </div>
+        <div class="form-field">
+          <label for="auUsername">Login Username *</label>
+          <input type="text" id="auUsername" required placeholder="e.g. glowstudio" />
+        </div>
+        <div class="form-field">
+          <label for="auPassword">Demo Password *</label>
+          <input type="text" id="auPassword" required placeholder="Set user password" />
+        </div>
+        <div class="form-field">
+          <label for="auCity">City *</label>
+          <select id="auCity" required></select>
+        </div>
+        <div class="form-field">
+          <label for="auPhone">Phone / WhatsApp *</label>
+          <input type="tel" id="auPhone" required placeholder="+91 9XXXXXXXXX" />
+        </div>
+        <div class="form-field">
+          <label for="auEmail">Email</label>
+          <input type="email" id="auEmail" placeholder="user@example.com" />
+        </div>
+        <div class="form-field">
+          <label for="auPlan">Access Plan (Two-Way Unlock)</label>
+          <select id="auPlan">
+            <option value="free">Free Account (Contacts Locked)</option>
+            <option value="paid">Paid Member (Two-Way Unlock Ready)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="auStatus">Account Status</label>
+          <select id="auStatus">
+            <option value="active">Active (Can Login)</option>
+            <option value="pending">Pending Approval</option>
+            <option value="suspended">Suspended (Blocked)</option>
+          </select>
+        </div>
+        <div class="form-field" style="display:flex;align-items:flex-end;">
+          <label class="check-row" style="margin-bottom:8px;">
+            <input type="checkbox" id="auVerified" /> Verified Account Badge
+          </label>
+        </div>
+        <div class="form-field span-2">
+          <label for="auNotes">Admin Notes (private)</label>
+          <input type="text" id="auNotes" placeholder="Internal notes, payment reference, ID check status..." />
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn-outline" data-close="adminUserModal">Cancel</button>
+          <button type="submit" class="btn-primary">Save User Account</button>
+        </div>
+      </form>
     </div>
   </div>
 

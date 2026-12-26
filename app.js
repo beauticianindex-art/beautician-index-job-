@@ -22,11 +22,13 @@
     return {
       jobs: window.BI_SAMPLE_JOBS.map(j => ({ ...clone(j), status: j.status || "active" })),
       workers: window.BI_SAMPLE_WORKERS.map(w => ({ ...clone(w), status: w.status || "active" })),
+      users: (window.BI_SAMPLE_USERS || []).map(u => clone(u)),
       savedJobs: [],
       savedWorkers: [],
       applications: [],
       invites: [],
       viewerPaid: false,
+      currentUserId: null,
       adminAuthed: false,
       settings: defaultSettings()
     };
@@ -37,14 +39,17 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
+        const seeded = seedState();
         return {
-          jobs: Array.isArray(p.jobs) ? p.jobs : seedState().jobs,
-          workers: Array.isArray(p.workers) ? p.workers : seedState().workers,
+          jobs: Array.isArray(p.jobs) ? p.jobs : seeded.jobs,
+          workers: Array.isArray(p.workers) ? p.workers : seeded.workers,
+          users: Array.isArray(p.users) ? p.users : seeded.users,
           savedJobs: Array.isArray(p.savedJobs) ? p.savedJobs : [],
           savedWorkers: Array.isArray(p.savedWorkers) ? p.savedWorkers : [],
           applications: Array.isArray(p.applications) ? p.applications : [],
           invites: Array.isArray(p.invites) ? p.invites : [],
           viewerPaid: Boolean(p.viewerPaid),
+          currentUserId: p.currentUserId || null,
           adminAuthed: Boolean(p.adminAuthed),
           settings: { ...defaultSettings(), ...(p.settings || {}) }
         };
@@ -73,10 +78,26 @@
 
   let state = loadState();
   let activeTab = "jobs";
-  let activeAdminTab = "jobs";
+  let activeAdminTab = "users";
+  let adminUserFilter = "all";
   let searchMode = "jobs";
   let searchKeyword = "";
   let lastRegisteredJobId = null;
+
+  function currentUser() {
+    if (!state.currentUserId) return null;
+    const u = state.users.find(x => x.id === state.currentUserId);
+    if (!u || u.status === "suspended") {
+      state.currentUserId = null;
+      return null;
+    }
+    return u;
+  }
+
+  function viewerIsPaid() {
+    const u = currentUser();
+    return u ? Boolean(u.paidPlan) : Boolean(state.viewerPaid);
+  }
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -126,7 +147,7 @@
 
   function isBothPaid(otherPartyPaid) {
     if (!state.settings.enforceTwoWayPaid) return true;
-    return Boolean(state.viewerPaid) && Boolean(otherPartyPaid);
+    return viewerIsPaid() && Boolean(otherPartyPaid);
   }
 
   function maskPhone(phone) {
@@ -154,46 +175,68 @@
   }
 
   function updatePlanUi() {
+    const u = currentUser();
+    const isPaid = viewerIsPaid();
     const pill = document.getElementById("openPlanBtn");
     const label = document.getElementById("navPlanLabel");
     const statusText = document.getElementById("planModalStatusText");
     const freeBtn = document.getElementById("setPlanFreeBtn");
     const paidBtn = document.getElementById("setPlanPaidBtn");
+    const authBtn = document.getElementById("openUserAuthBtn");
     if (pill && label) {
-      pill.classList.toggle("paid", state.viewerPaid);
-      pill.classList.toggle("free", !state.viewerPaid);
-      label.textContent = state.viewerPaid ? "Paid Plan ✓" : "Free Plan";
+      pill.classList.toggle("paid", isPaid);
+      pill.classList.toggle("free", !isPaid);
+      label.textContent = isPaid ? "Paid Plan ✓" : "Free Plan";
+    }
+    if (authBtn) {
+      if (u) {
+        const shortName = u.name.split(/\s+/).slice(0, 2).join(" ");
+        authBtn.textContent = `${shortName} (${u.type === "parlour" ? "Parlour" : "Worker"})`;
+        authBtn.classList.add("active");
+      } else {
+        authBtn.textContent = "Login";
+        authBtn.classList.remove("active");
+      }
     }
     if (statusText) {
       statusText.textContent = !state.settings.enforceTwoWayPaid
         ? "Admin currently turned off Two-Way Paid restrictions — all contacts are public."
-        : state.viewerPaid
-          ? "You are on the Paid Member plan. Contacts & addresses unlock automatically for Paid listings/workers (two-way match)."
-          : "You are on the Free plan. All phone numbers, WhatsApp links, and exact addresses are hidden until BOTH parties are Paid.";
+        : u
+          ? `Signed in as ${u.name} (${u.type === "parlour" ? "Parlour / Employer" : "Beauty Worker"}). Your plan is ${isPaid ? "Paid Member" : "Free"} (controlled by Admin).`
+          : isPaid
+            ? "You are on the Paid Member plan. Contacts & addresses unlock automatically for Paid listings/workers (two-way match)."
+            : "You are on the Free plan. All phone numbers, WhatsApp links, and exact addresses are hidden until BOTH parties are Paid.";
     }
     if (freeBtn && paidBtn) {
-      freeBtn.className = state.viewerPaid ? "btn-outline btn-sm" : "btn-primary btn-sm";
-      paidBtn.className = state.viewerPaid ? "btn-primary btn-sm" : "btn-outline btn-sm";
+      freeBtn.className = isPaid ? "btn-outline btn-sm" : "btn-primary btn-sm";
+      paidBtn.className = isPaid ? "btn-primary btn-sm" : "btn-outline btn-sm";
     }
   }
 
   function lockStatusMessage(otherPaid) {
-    if (!state.viewerPaid && !otherPaid) {
+    const vp = viewerIsPaid();
+    if (!vp && !otherPaid) {
       return "Both parties are on Free plans. Phone number, WhatsApp & exact address unlock only when BOTH parlour and worker are Paid members.";
     }
-    if (!state.viewerPaid && otherPaid) {
+    if (!vp && otherPaid) {
       return "This party is a Paid member ✓. Activate your Paid plan to unlock phone number, WhatsApp & exact address both ways.";
     }
     return "You are a Paid member ✓, but this party is still on a Free plan. Contact details unlock once both parties are Paid.";
   }
 
   function setViewerPaid(paid) {
-    state.viewerPaid = Boolean(paid);
+    const u = currentUser();
+    if (u) {
+      u.paidPlan = Boolean(paid);
+    } else {
+      state.viewerPaid = Boolean(paid);
+    }
     saveState();
     updatePlanUi();
     renderJobs();
     renderWorkers();
-    toast(state.viewerPaid ? "Paid Plan active! Two-way Paid matches are now unlocked." : "Switched to Free Plan. All contacts & addresses are hidden.");
+    if (activeTab === "admin") renderAdmin();
+    toast(Boolean(paid) ? "Paid Plan active! Two-way Paid matches are now unlocked." : "Switched to Free Plan. All contacts & addresses are hidden.");
   }
 
   function populateSelects() {
@@ -209,7 +252,7 @@
     ["heroCity", "jobCityFilter", "workerCityFilter"].forEach(id => addOpts(id, cities, true));
     ["jobCategoryFilter", "workerRoleFilter"].forEach(id => addOpts(id, cats, true));
     ["pjCategory", "vrCategory", "ejCategory", "pwRole", "ewRole"].forEach(id => addOpts(id, cats, false));
-    ["pjCity", "vrCity", "ejCity", "pwCity", "ewCity"].forEach(id => addOpts(id, cities, false));
+    ["pjCity", "vrCity", "ejCity", "pwCity", "ewCity", "auCity"].forEach(id => addOpts(id, cities, false));
   }
 
   function updateCounts() {
@@ -457,12 +500,12 @@
       : `<div class="locked-box">
            <h4>&#128274; Phone Number &amp; Exact Address Hidden</h4>
            <div class="party-status-row">
-             <span class="party-badge ${state.viewerPaid ? "is-paid" : "is-free"}">Your Plan: ${state.viewerPaid ? "Paid ✓" : "Free"}</span>
+             <span class="party-badge ${viewerIsPaid() ? "is-paid" : "is-free"}">Your Plan: ${viewerIsPaid() ? "Paid ✓" : "Free"}</span>
              <span class="party-badge ${job.paidPlan ? "is-paid" : "is-free"}">Parlour: ${job.paidPlan ? "Paid ✓" : "Free"}</span>
            </div>
            <p>${esc(lockStatusMessage(job.paidPlan))}</p>
            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-             ${!state.viewerPaid ? `<button type="button" class="btn-primary btn-sm" data-quick-pay-viewer="1">Activate My Paid Plan (Demo)</button>` : ""}
+             ${!viewerIsPaid() ? `<button type="button" class="btn-primary btn-sm" data-quick-pay-viewer="1">Activate My Paid Plan (Demo)</button>` : ""}
              <button type="button" class="btn-outline btn-sm" data-open-plan="1">How Two-Way Unlock Works</button>
            </div>
          </div>`;
@@ -515,12 +558,12 @@
       : `<div class="locked-box">
            <h4>&#128274; Worker Phone Number Hidden</h4>
            <div class="party-status-row">
-             <span class="party-badge ${state.viewerPaid ? "is-paid" : "is-free"}">Your Plan: ${state.viewerPaid ? "Paid ✓" : "Free"}</span>
+             <span class="party-badge ${viewerIsPaid() ? "is-paid" : "is-free"}">Your Plan: ${viewerIsPaid() ? "Paid ✓" : "Free"}</span>
              <span class="party-badge ${w.paidPlan ? "is-paid" : "is-free"}">Worker: ${w.paidPlan ? "Paid ✓" : "Free"}</span>
            </div>
            <p>${esc(lockStatusMessage(w.paidPlan))}</p>
            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-             ${!state.viewerPaid ? `<button type="button" class="btn-primary btn-sm" data-quick-pay-viewer="1">Activate My Paid Plan (Demo)</button>` : ""}
+             ${!viewerIsPaid() ? `<button type="button" class="btn-primary btn-sm" data-quick-pay-viewer="1">Activate My Paid Plan (Demo)</button>` : ""}
              <button type="button" class="btn-outline btn-sm" data-open-plan="1">How Two-Way Unlock Works</button>
            </div>
          </div>`;
@@ -674,13 +717,14 @@
 
     const activeJobs = state.jobs.filter(j => (j.status || "active") === "active").length;
     const paidJobs = state.jobs.filter(j => j.paidPlan).length;
-    const paidWorkers = state.workers.filter(w => w.paidPlan).length;
-    const pendingJobs = state.jobs.filter(j => j.status === "pending").length;
+    const parlourUsers = state.users.filter(u => u.type === "parlour");
+    const workerUsers = state.users.filter(u => u.type === "worker");
+    const paidUsers = state.users.filter(u => u.paidPlan).length;
 
     document.getElementById("adminKpis").innerHTML = `
-      <div class="admin-kpi"><div class="k-num">${state.jobs.length}</div><div class="k-label">Total Jobs (${activeJobs} live${pendingJobs ? `, ${pendingJobs} pending` : ""})</div></div>
-      <div class="admin-kpi"><div class="k-num">${paidJobs} / ${state.jobs.length}</div><div class="k-label">Paid Parlour Listings</div></div>
-      <div class="admin-kpi"><div class="k-num">${state.workers.length}</div><div class="k-label">Total Workers (${paidWorkers} Paid)</div></div>
+      <div class="admin-kpi"><div class="k-num">${state.users.length}</div><div class="k-label">Total Users (${parlourUsers.length} Parlours, ${workerUsers.length} Workers)</div></div>
+      <div class="admin-kpi"><div class="k-num">${paidUsers} / ${state.users.length}</div><div class="k-label">Paid Member Accounts</div></div>
+      <div class="admin-kpi"><div class="k-num">${state.jobs.length}</div><div class="k-label">Jobs (${activeJobs} live, ${paidJobs} Paid)</div></div>
       <div class="admin-kpi"><div class="k-num">${state.applications.length}</div><div class="k-label">Job Applications</div></div>
       <div class="admin-kpi"><div class="k-num">${state.invites.length}</div><div class="k-label">Interview Invites</div></div>
     `;
@@ -689,13 +733,133 @@
       btn.classList.toggle("active", btn.dataset.adminTab === activeAdminTab);
     });
     document.querySelectorAll(".admin-pane").forEach(pane => pane.classList.remove("active"));
-    const map = { jobs: "adminPaneJobs", workers: "adminPaneWorkers", connections: "adminPaneConnections", settings: "adminPaneSettings" };
-    document.getElementById(map[activeAdminTab] || "adminPaneJobs").classList.add("active");
+    const map = { users: "adminPaneUsers", jobs: "adminPaneJobs", workers: "adminPaneWorkers", connections: "adminPaneConnections", settings: "adminPaneSettings" };
+    document.getElementById(map[activeAdminTab] || "adminPaneUsers").classList.add("active");
 
+    if (activeAdminTab === "users") renderAdminUsers();
     if (activeAdminTab === "jobs") renderAdminJobs();
     if (activeAdminTab === "workers") renderAdminWorkers();
     if (activeAdminTab === "connections") renderAdminConnections();
     if (activeAdminTab === "settings") fillAdminSettings();
+  }
+
+  function renderAdminUsers() {
+    const parlours = state.users.filter(u => u.type === "parlour");
+    const workers = state.users.filter(u => u.type === "worker");
+    const pPaid = parlours.filter(u => u.paidPlan).length;
+    const pPend = parlours.filter(u => u.status === "pending").length;
+    const pSusp = parlours.filter(u => u.status === "suspended").length;
+    const wPaid = workers.filter(u => u.paidPlan).length;
+    const wPend = workers.filter(u => u.status === "pending").length;
+    const wSusp = workers.filter(u => u.status === "suspended").length;
+
+    document.getElementById("adminUserTypeSplit").innerHTML = `
+      <div class="type-stat-card parlour-accent">
+        <div>
+          <div class="type-stat-title">Type 1 &middot; Parlours / Employers</div>
+          <div class="type-stat-num">${parlours.length}</div>
+          <div class="type-stat-meta">${pPaid} Paid &middot; ${parlours.length - pPaid} Free &middot; ${pPend} Pending &middot; ${pSusp} Suspended</div>
+        </div>
+        <button type="button" class="btn-outline btn-sm" data-quick-add-user="parlour">+ Add Parlour</button>
+      </div>
+      <div class="type-stat-card worker-accent">
+        <div>
+          <div class="type-stat-title">Type 2 &middot; Beauty Workers</div>
+          <div class="type-stat-num">${workers.length}</div>
+          <div class="type-stat-meta">${wPaid} Paid &middot; ${workers.length - wPaid} Free &middot; ${wPend} Pending &middot; ${wSusp} Suspended</div>
+        </div>
+        <button type="button" class="btn-outline btn-sm" data-quick-add-user="worker">+ Add Worker</button>
+      </div>
+    `;
+
+    document.querySelectorAll(".uf-pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.userFilter === adminUserFilter);
+    });
+
+    const q = (document.getElementById("adminUserSearch").value || "").trim().toLowerCase();
+    const list = state.users.filter(u => {
+      if (adminUserFilter !== "all" && u.type !== adminUserFilter) return false;
+      if (!q) return true;
+      return `${u.name} ${u.ownerOrRole || ""} ${u.username} ${u.city} ${u.phone} ${u.email || ""} ${u.notes || ""}`.toLowerCase().includes(q);
+    });
+
+    const wrap = document.getElementById("adminUsersTable");
+    wrap.className = "table-wrap admin-table-wrap";
+    wrap.innerHTML = `<table class="reg-table">
+      <thead><tr><th>Account &amp; Type</th><th>Login (User / Pass)</th><th>City &amp; Contact</th><th>Plan</th><th>Status</th><th>Admin Controls</th></tr></thead>
+      <tbody>${list.map(u => {
+        const isParlour = u.type === "parlour";
+        const status = u.status || "active";
+        const sCls = status === "active" ? "chip-green" : status === "pending" ? "chip-pending" : "chip-suspended";
+        return `<tr>
+          <td>
+            <strong>${esc(u.name)}</strong> ${u.verified ? `<span class="chip chip-green" style="font-size:10px;">✓ Verified</span>` : ""}
+            <br />
+            <span class="chip ${isParlour ? "type-badge-parlour" : "type-badge-worker"}" style="font-size:10.5px;margin-top:3px;display:inline-block;">${isParlour ? "Parlour / Employer" : "Beauty Worker"}</span>
+            <span class="muted" style="margin-left:4px;">${esc(u.ownerOrRole || "")}</span>
+          </td>
+          <td><code>${esc(u.username)}</code><br /><span class="muted">Pass: <code>${esc(u.password)}</code></span></td>
+          <td>${esc(u.city)}<br /><strong>${esc(u.phone)}</strong>${u.email ? `<br /><span class="muted">${esc(u.email)}</span>` : ""}</td>
+          <td><span class="chip ${u.paidPlan ? "chip-paid" : "chip-paused"}">${u.paidPlan ? "Paid" : "Free"}</span></td>
+          <td><span class="chip ${sCls}">${esc(status.charAt(0).toUpperCase() + status.slice(1))}</span></td>
+          <td><div class="table-actions">
+            <button type="button" class="btn-outline btn-sm" data-admin-edit-user="${esc(u.id)}">Edit</button>
+            <button type="button" class="btn-outline btn-sm" data-admin-paid-user="${esc(u.id)}">${u.paidPlan ? "Set Free" : "Set Paid"}</button>
+            <button type="button" class="btn-outline btn-sm" data-admin-verify-user="${esc(u.id)}">${u.verified ? "Unverify" : "Verify"}</button>
+            <button type="button" class="btn-outline btn-sm" data-admin-status-user="${esc(u.id)}">${status === "active" ? "Suspend" : status === "pending" ? "Approve" : "Activate"}</button>
+            <button type="button" class="btn-danger-outline btn-sm" data-admin-delete-user="${esc(u.id)}">Delete</button>
+          </div></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">No matching users.</td></tr>`}</tbody>
+    </table>`;
+  }
+
+  function openAdminUserModal(userId, defaultType) {
+    const isEdit = Boolean(userId);
+    const u = isEdit ? state.users.find(x => x.id === userId) : null;
+    document.getElementById("adminUserModalTitle").textContent = isEdit ? "Edit User Account" : "Add New User Account";
+    document.getElementById("auId").value = u ? u.id : "";
+    document.getElementById("auType").value = u ? u.type : (defaultType || "parlour");
+    document.getElementById("auName").value = u ? u.name : "";
+    document.getElementById("auOwnerOrRole").value = u ? (u.ownerOrRole || "") : "";
+    document.getElementById("auUsername").value = u ? u.username : "";
+    document.getElementById("auPassword").value = u ? u.password : "demo-user";
+    document.getElementById("auCity").value = u ? u.city : window.BI_CITIES[0];
+    document.getElementById("auPhone").value = u ? u.phone : "";
+    document.getElementById("auEmail").value = u ? (u.email || "") : "";
+    document.getElementById("auPlan").value = u && u.paidPlan ? "paid" : "free";
+    document.getElementById("auStatus").value = u ? (u.status || "active") : "active";
+    document.getElementById("auVerified").checked = Boolean(u && u.verified);
+    document.getElementById("auNotes").value = u ? (u.notes || "") : "";
+    openModal("adminUserModal");
+  }
+
+  function openUserAuthModal() {
+    const u = currentUser();
+    const panel = document.getElementById("userLoggedInPanel");
+    const form = document.getElementById("userLoginForm");
+    if (u) {
+      panel.style.display = "block";
+      form.style.display = "none";
+      panel.innerHTML = `
+        <div class="account-summary-card">
+          <span class="chip ${u.type === "parlour" ? "type-badge-parlour" : "type-badge-worker"}">${u.type === "parlour" ? "Parlour / Employer" : "Beauty Worker"}</span>
+          ${u.paidPlan ? `<span class="chip chip-paid" style="margin-left:6px;">Paid Member ✓</span>` : `<span class="chip chip-paused" style="margin-left:6px;">Free Account</span>`}
+          ${u.verified ? `<span class="chip chip-green" style="margin-left:6px;">Verified ✓</span>` : ""}
+          <h4>${esc(u.name)}</h4>
+          <p class="muted">${esc(u.ownerOrRole || "")} &middot; ${esc(u.city)} &middot; <code>@${esc(u.username)}</code></p>
+          <p class="field-hint" style="margin-top:8px;">${u.paidPlan ? "Two-way paid unlocks are ACTIVE for this account when viewing other Paid parties." : "Your phone & exact address are locked. Ask Admin to upgrade your account to Paid."}</p>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn-outline" id="userQuickSwitchTabBtn">${u.type === "parlour" ? "Browse Workers" : "Browse Jobs"}</button>
+          <button type="button" class="btn-danger-outline" id="userLogoutBtn">Sign Out</button>
+        </div>
+      `;
+    } else {
+      panel.style.display = "none";
+      form.style.display = "flex";
+    }
+    openModal("userAuthModal");
   }
 
   function renderAdminJobs() {
@@ -987,6 +1151,78 @@
         return;
       }
 
+      // Admin Two-Type User Controls
+      const ufPill = e.target.closest("[data-user-filter]");
+      if (ufPill) {
+        adminUserFilter = ufPill.dataset.userFilter;
+        renderAdminUsers();
+        return;
+      }
+
+      const quickAddUser = e.target.closest("[data-quick-add-user]");
+      if (quickAddUser) { openAdminUserModal(null, quickAddUser.dataset.quickAddUser); return; }
+
+      const editUserBtn = e.target.closest("[data-admin-edit-user]");
+      if (editUserBtn) { openAdminUserModal(editUserBtn.dataset.adminEditUser); return; }
+
+      const paidUserBtn = e.target.closest("[data-admin-paid-user]");
+      if (paidUserBtn) {
+        const u = state.users.find(x => x.id === paidUserBtn.dataset.adminPaidUser);
+        if (u) {
+          u.paidPlan = !u.paidPlan;
+          saveState(); updatePlanUi(); renderJobs(); renderWorkers(); renderAdmin();
+          toast(`${u.name} set to ${u.paidPlan ? "Paid" : "Free"} plan.`);
+        }
+        return;
+      }
+
+      const verifyUserBtn = e.target.closest("[data-admin-verify-user]");
+      if (verifyUserBtn) {
+        const u = state.users.find(x => x.id === verifyUserBtn.dataset.adminVerifyUser);
+        if (u) {
+          u.verified = !u.verified;
+          saveState(); updatePlanUi(); renderAdmin();
+          toast(`${u.name} ${u.verified ? "verified ✓" : "unverified"}.`);
+        }
+        return;
+      }
+
+      const statusUserBtn = e.target.closest("[data-admin-status-user]");
+      if (statusUserBtn) {
+        const u = state.users.find(x => x.id === statusUserBtn.dataset.adminStatusUser);
+        if (u) {
+          u.status = u.status === "active" ? "suspended" : "active";
+          if (u.status === "suspended" && state.currentUserId === u.id) state.currentUserId = null;
+          saveState(); updatePlanUi(); renderAdmin();
+          toast(`${u.name} is now ${u.status}.`);
+        }
+        return;
+      }
+
+      const delUserBtn = e.target.closest("[data-admin-delete-user]");
+      if (delUserBtn) {
+        const id = delUserBtn.dataset.adminDeleteUser;
+        if (state.currentUserId === id) state.currentUserId = null;
+        state.users = state.users.filter(x => x.id !== id);
+        saveState(); updatePlanUi(); renderAdmin();
+        toast("User account deleted.");
+        return;
+      }
+
+      if (e.target.id === "userLogoutBtn") {
+        state.currentUserId = null;
+        saveState(); updatePlanUi(); renderJobs(); renderWorkers(); closeModal("userAuthModal");
+        toast("Signed out of member account.");
+        return;
+      }
+
+      if (e.target.id === "userQuickSwitchTabBtn") {
+        const u = currentUser();
+        closeModal("userAuthModal");
+        if (u) switchTab(u.type === "parlour" ? "workers" : "jobs");
+        return;
+      }
+
       // Admin-only actions
       const ejBtn = e.target.closest("[data-admin-edit-job]");
       if (ejBtn) { openAdminEditJob(ejBtn.dataset.adminEditJob); return; }
@@ -1080,6 +1316,7 @@
 
     // Navbar controls
     document.getElementById("openPlanBtn").addEventListener("click", () => openModal("planModal"));
+    document.getElementById("openUserAuthBtn").addEventListener("click", openUserAuthModal);
     document.getElementById("setPlanFreeBtn").addEventListener("click", () => { setViewerPaid(false); closeModal("planModal"); });
     document.getElementById("setPlanPaidBtn").addEventListener("click", () => { setViewerPaid(true); closeModal("planModal"); });
     document.getElementById("openJobModalBtn").addEventListener("click", () => { switchTab("register"); window.scrollTo({ top: 0, behavior: "smooth" }); });
@@ -1266,6 +1503,76 @@
       });
       saveState(); e.target.reset(); closeModal("workerDetailModal"); renderWorkers();
       toast(`Interview invite recorded for ${w.name}!`);
+    });
+
+    // Member Login (Parlour / Worker)
+    document.getElementById("userLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const uname = document.getElementById("ulUsername").value.trim().toLowerCase();
+      const pw = document.getElementById("ulPassword").value;
+      const u = state.users.find(x => x.username.toLowerCase() === uname && x.password === pw);
+      if (!u) {
+        toast("Invalid username or password.");
+        return;
+      }
+      if (u.status === "suspended") {
+        toast("Account suspended by Admin. Contact support.");
+        return;
+      }
+      if (u.status === "pending") {
+        toast("Account pending Admin approval.");
+        return;
+      }
+      state.currentUserId = u.id;
+      saveState(); updatePlanUi(); renderJobs(); renderWorkers();
+      e.target.reset();
+      closeModal("userAuthModal");
+      toast(`Welcome ${u.name} (${u.type === "parlour" ? "Parlour" : "Worker"} • ${u.paidPlan ? "Paid" : "Free"})!`);
+    });
+
+    // Admin Users controls
+    document.getElementById("adminUserSearch").addEventListener("input", renderAdminUsers);
+    document.getElementById("adminAddUserBtn").addEventListener("click", () => openAdminUserModal(null, adminUserFilter === "worker" ? "worker" : "parlour"));
+    document.getElementById("adminExportUsersCsv").addEventListener("click", () => {
+      exportCsv("all-users-admin.csv", ["id", "type", "name", "ownerOrRole", "username", "city", "phone", "email", "paidPlan", "verified", "status", "notes"], state.users);
+    });
+    document.getElementById("adminUserForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const editId = document.getElementById("auId").value;
+      const username = document.getElementById("auUsername").value.trim();
+      const dup = state.users.find(x => x.username.toLowerCase() === username.toLowerCase() && x.id !== editId);
+      if (dup) {
+        toast(`Username "${username}" is already taken.`);
+        return;
+      }
+      const data = {
+        type: document.getElementById("auType").value,
+        name: document.getElementById("auName").value.trim(),
+        ownerOrRole: document.getElementById("auOwnerOrRole").value.trim(),
+        username,
+        password: document.getElementById("auPassword").value,
+        city: document.getElementById("auCity").value,
+        phone: document.getElementById("auPhone").value.trim(),
+        email: document.getElementById("auEmail").value.trim(),
+        paidPlan: document.getElementById("auPlan").value === "paid",
+        status: document.getElementById("auStatus").value,
+        verified: document.getElementById("auVerified").checked,
+        notes: document.getElementById("auNotes").value.trim()
+      };
+      if (editId) {
+        const existing = state.users.find(x => x.id === editId);
+        if (existing) Object.assign(existing, data);
+        if (data.status === "suspended" && state.currentUserId === editId) state.currentUserId = null;
+        toast(`Updated user "${data.name}".`);
+      } else {
+        state.users.unshift({
+          id: "usr-local-" + Date.now(),
+          ...data,
+          createdAt: Date.now()
+        });
+        toast(`Added ${data.type === "parlour" ? "Parlour" : "Worker"} account "${data.name}"!`);
+      }
+      saveState(); updatePlanUi(); renderJobs(); renderWorkers(); closeModal("adminUserModal"); renderAdmin();
     });
 
     // Admin Login / Logout / Search / Exports / Edits / Settings
